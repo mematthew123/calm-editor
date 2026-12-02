@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "seed": "sanity exec seed/seed.ts --with-user-token",
-    "typegen": "sanity schemas extract --path schema.json && sanity typegen generate"
+    "typegen": "sanity schemas extract --path schema.json --force && sanity typegen generate"
   },
   "keywords": [
     "sanity"

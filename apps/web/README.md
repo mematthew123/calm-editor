@@ -1,6 +1,6 @@
 # Reading Site
 
-The public site where readers read published Posts. It shares its typography and colour with the Writing Room through `@calm/tokens`.
+The public site where readers read published Posts (`/posts/<slug>`) and Pages (`/<slug>`). It shares its typography and colour with the Writing Room through `@calm/tokens`.
 
 Next.js 16 with Cache Components and Sanity's Live Content API (`next-sanity` `defineLive`):
 

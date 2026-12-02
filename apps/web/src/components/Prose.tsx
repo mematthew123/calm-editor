@@ -1,10 +1,13 @@
 import {PortableText, type PortableTextComponents} from 'next-sanity'
-import {type POST_QUERY_RESULT} from '@/sanity/types'
+import {type PAGE_QUERY_RESULT, type POST_QUERY_RESULT} from '@/sanity/types'
 import {CodeBlock} from './CodeBlock'
 import {Embed} from './Embed'
 import {SanityImage, type SanityImageValue} from './SanityImage'
 
-export type Body = NonNullable<NonNullable<POST_QUERY_RESULT>['body']>
+/** A Post's body or a Page's: both are the Studio's `body` type. */
+export type Body =
+  | NonNullable<NonNullable<POST_QUERY_RESULT>['body']>
+  | NonNullable<NonNullable<PAGE_QUERY_RESULT>['body']>
 
 const components: PortableTextComponents = {
   block: {

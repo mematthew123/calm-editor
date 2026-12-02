@@ -15,22 +15,22 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
-export type SectionBreak = {
-  _type: "sectionBreak";
-  kind?: string;
+export type Page = {
+  _id: string;
+  _type: "page";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  body?: Body;
+  slug?: Slug;
+  description?: string;
 };
 
-export type CodeBlock = {
-  _type: "codeBlock";
-  code?: string;
-  language?:
-    "text" | "javascript" | "typescript" | "html" | "css" | "python" | "shell";
-};
-
-export type Embed = {
-  _type: "embed";
-  url?: string;
-  caption?: string;
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type SanityImageAssetReference = {
@@ -80,6 +80,24 @@ export type Body = Array<
     } & SectionBreak)
 >;
 
+export type SectionBreak = {
+  _type: "sectionBreak";
+  kind?: string;
+};
+
+export type CodeBlock = {
+  _type: "codeBlock";
+  code?: string;
+  language?:
+    "text" | "javascript" | "typescript" | "html" | "css" | "python" | "shell";
+};
+
+export type Embed = {
+  _type: "embed";
+  url?: string;
+  caption?: string;
+};
+
 export type Post = {
   _id: string;
   _type: "post";
@@ -118,10 +136,22 @@ export type SanityImageHotspot = {
   width?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
+export type WritingRoomSectionBreak = {
+  _type: "writingRoomSectionBreak";
+  kind?: string;
+};
+
+export type WritingRoomCodeBlock = {
+  _type: "writingRoomCodeBlock";
+  code?: string;
+  language?:
+    "text" | "javascript" | "typescript" | "html" | "css" | "python" | "shell";
+};
+
+export type WritingRoomEmbed = {
+  _type: "writingRoomEmbed";
+  url?: string;
+  caption?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -222,15 +252,19 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Page
+  | Slug
+  | SanityImageAssetReference
+  | Body
   | SectionBreak
   | CodeBlock
   | Embed
-  | SanityImageAssetReference
-  | Body
   | Post
   | SanityImageCrop
   | SanityImageHotspot
-  | Slug
+  | WritingRoomSectionBreak
+  | WritingRoomCodeBlock
+  | WritingRoomEmbed
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -367,6 +401,105 @@ export type POST_METADATA_QUERY_RESULT = {
   } | null;
 } | null;
 
+// Source: ../web/src/sanity/queries.ts
+// Variable: PAGE_NAV_QUERY
+// Query: *[_type == "page" && defined(slug.current)] | order(title asc){  _id,  title,  "slug": slug.current}
+export type PAGE_NAV_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: string | null;
+}>;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: PAGE_SLUGS_QUERY
+// Query: *[_type == "page" && defined(slug.current)]{  "slug": slug.current}
+export type PAGE_SLUGS_QUERY_RESULT = Array<{
+  slug: string | null;
+}>;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: PAGE_QUERY
+// Query: *[_type == "page" && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  body[]{    ...,    _type == "image" => {alt, caption, hotspot, crop, asset->{_id, url, metadata{lqip, dimensions{width, height}}}}  }}
+export type PAGE_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: string | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?: "blockquote" | "h2" | "h3" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        _key: string;
+        _type: "codeBlock";
+        code?: string;
+        language?:
+          | "css"
+          | "html"
+          | "javascript"
+          | "python"
+          | "shell"
+          | "text"
+          | "typescript";
+      }
+    | {
+        _key: string;
+        _type: "embed";
+        url?: string;
+        caption?: string;
+      }
+    | {
+        asset: {
+          _id: string;
+          url: string | null;
+          metadata: {
+            lqip: string | null;
+            dimensions: {
+              width: number | null;
+              height: number | null;
+            } | null;
+          } | null;
+        } | null;
+        media?: unknown;
+        hotspot: SanityImageHotspot | null;
+        crop: SanityImageCrop | null;
+        alt: string | null;
+        caption: string | null;
+        _type: "image";
+        _key: string;
+      }
+    | {
+        _key: string;
+        _type: "sectionBreak";
+        kind?: string;
+      }
+  > | null;
+} | null;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: PAGE_METADATA_QUERY
+// Query: *[_type == "page" && slug.current == $slug][0]{  title,  description,  "slug": slug.current,  "opening": pt::text(body[_type == "block" && style == "normal"][0...2])}
+export type PAGE_METADATA_QUERY_RESULT = {
+  title: string | null;
+  description: string | null;
+  slug: string | null;
+  opening: string;
+} | null;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -374,6 +507,10 @@ declare global {
     '*[_type == "post" && defined(slug.current)]{\n  "slug": slug.current\n}': POST_SLUGS_QUERY_RESULT;
     '*[_type == "post" && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  tags,\n  coverImage{alt, hotspot, crop, asset->{_id, url, metadata{lqip, dimensions{width, height}}}},\n  body[]{\n    ...,\n    _type == "image" => {alt, caption, hotspot, crop, asset->{_id, url, metadata{lqip, dimensions{width, height}}}}\n  }\n}': POST_QUERY_RESULT;
     '*[_type == "post" && slug.current == $slug][0]{\n  title,\n  excerpt,\n  publishedAt,\n  "slug": slug.current,\n  "opening": pt::text(body[_type == "block" && style == "normal"][0...2]),\n  coverImage{alt, hotspot, crop, asset}\n}': POST_METADATA_QUERY_RESULT;
+    '*[_type == "page" && defined(slug.current)] | order(title asc){\n  _id,\n  title,\n  "slug": slug.current\n}': PAGE_NAV_QUERY_RESULT;
+    '*[_type == "page" && defined(slug.current)]{\n  "slug": slug.current\n}': PAGE_SLUGS_QUERY_RESULT;
+    '*[_type == "page" && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  body[]{\n    ...,\n    _type == "image" => {alt, caption, hotspot, crop, asset->{_id, url, metadata{lqip, dimensions{width, height}}}}\n  }\n}': PAGE_QUERY_RESULT;
+    '*[_type == "page" && slug.current == $slug][0]{\n  title,\n  description,\n  "slug": slug.current,\n  "opening": pt::text(body[_type == "block" && style == "normal"][0...2])\n}': PAGE_METADATA_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
