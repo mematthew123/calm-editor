@@ -2,7 +2,7 @@
 
 A calm, full-screen place to write long-form Posts inside Sanity Studio, and a Reading Site that shares its typography and colour.
 
-<!-- TODO: add a 1200×750 screenshot or GIF of the Writing Room (also used for the Exchange listing). -->
+![The Writing Room in dark mode: an essay's title and body, and little else.](https://raw.githubusercontent.com/mematthew123/calm-editor/main/docs/images/room-dark.png)
 
 Most Studios put writing in a form: panes, field labels and a toolbar around every sentence. This template adds a **Writing Room**: a Studio Tool with its own route that shows only a Post's title and body, and gets out of the way while you type. Everything else about a Post (slug, excerpt, cover image, tags) stays in the standard form, one click away.
 
@@ -29,8 +29,7 @@ apps/
   studio/      Sanity Studio v6, configured with the Writing Room plugin
   web/         The Reading Site (Next.js 16, Tailwind CSS 4)
 packages/
-  writing-room/ The Writing Room as a Studio plugin (sanity-plugin-writing-room)
-  content/     Rules about Posts shared by the plugin and the Reading Site (e.g. parsing embed URLs)
+  content/     Rules about Posts the Reading Site follows (e.g. parsing embed URLs)
   tokens/      Design tokens (src/index.ts), mirrored in DESIGN.md
 ```
 
@@ -43,8 +42,8 @@ You'll need Node 22.12 or newer (Sanity Studio v6 requires it), pnpm 11 and a fr
 ### 1. Create a project
 
 ```sh
-git clone https://github.com/<you>/writing-room.git
-cd writing-room
+git clone https://github.com/mematthew123/calm-editor.git
+cd calm-editor
 pnpm install
 ```
 
@@ -104,6 +103,7 @@ In your project's API settings, add `http://localhost:3000` as a CORS origin wit
 ## Making it yours
 
 - **Look and feel.** The colours and type scale live in `packages/tokens/src/index.ts`. Change them there, run `pnpm --filter @calm/tokens build` to regenerate `packages/tokens/tokens.css` (which the Reading Site imports; the plugin keeps its own copy in its `src/tokens.ts`; change both), then update the front matter in `DESIGN.md` to match. A test fails if the two drift apart.
+- **Name and description.** The Reading Site's title, description and link-preview details are in `apps/web/src/app/layout.tsx`; the Studio's title is in `apps/studio/sanity.config.ts`.
 - **Content model.** The schema is the plugin's starter, `writingRoomSchemaTypes`, registered in `apps/studio/sanity.config.ts`. To change it, register your own `post` and `body` instead (the room finds their fields itself). Blocks the room doesn't know show as placeholders; give each new block a renderer in the Reading Site's `Prose` component. The room itself lives in the [plugin's repository](https://github.com/mematthew123/sanity-plugin-writing-room).
 - **One rule to keep.** Only Prose (title, body, and alt text on body images) may *block* a publish, because the Writer can't fix anything else from inside the room. Every Detail is optional, or at most a warning, and the Reading Site supplies a fallback when one is empty.
 
