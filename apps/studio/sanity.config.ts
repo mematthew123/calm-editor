@@ -16,11 +16,9 @@ export default defineConfig({
   plugins: [
     structureTool(),
     writingRoom({
-      // What the room writes. The first is the default: its documents keep the short address.
       types: ['post', 'page'],
       preview: {
         origin: readingSiteUrl,
-        // Where each type is read on the Reading Site: apps/web/src/app.
         pathname: (slug, type) => (type === 'page' ? `/${slug}` : `/posts/${slug}`),
       },
     }),

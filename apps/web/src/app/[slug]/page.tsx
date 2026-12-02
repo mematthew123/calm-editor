@@ -17,7 +17,6 @@ import {PAGE_METADATA_QUERY, PAGE_QUERY, PAGE_SLUGS_QUERY} from '@/sanity/querie
 /** A Page (About…), read at /<slug>. Posts are at /posts/<slug>. */
 export async function generateStaticParams() {
   const slugs = await sanityFetchStaticParams({query: PAGE_SLUGS_QUERY})
-  // Cache Components needs at least one param; this one simply 404s.
   return slugs.length > 0 ? slugs.flatMap(({slug}) => (slug ? [{slug}] : [])) : [{slug: '__no-pages__'}]
 }
 
@@ -37,7 +36,6 @@ export async function generateMetadata({params}: PageProps<'/[slug]'>): Promise<
 }
 
 export default function Page({params}: PageProps<'/[slug]'>) {
-  // Params are awaited inside Suspense so a newly published Page gets the page shell immediately.
   return (
     <main className="mx-auto max-w-[var(--calm-measure)] px-4 py-16 sm:py-24">
       <Suspense fallback={<PagePlaceholder />}>

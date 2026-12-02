@@ -22,7 +22,6 @@ const siteUrl =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
   'http://localhost:3000'
 
-// Change these to your site's own. A Post's page replaces the title, description and image with its own.
 const siteName = 'Calm Editor'
 const siteDescription = 'Long-form Posts, written in the Writing Room and published with Sanity.'
 
