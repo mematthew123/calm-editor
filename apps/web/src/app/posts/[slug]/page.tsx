@@ -9,7 +9,7 @@ import {urlFor} from '@/sanity/image'
 import {
   type FetchOptions,
   getFetchOptions,
-  POST_CACHE_TAG,
+  CONTENT_CACHE_TAG,
   sanityFetch,
   sanityFetchMetadata,
   sanityFetchStaticParams,
@@ -104,7 +104,7 @@ async function getPost(slug: string, {perspective, stega}: FetchOptions) {
     params: {slug},
     perspective,
     stega,
-    tags: [POST_CACHE_TAG],
+    tags: [CONTENT_CACHE_TAG],
   })
   return data
 }

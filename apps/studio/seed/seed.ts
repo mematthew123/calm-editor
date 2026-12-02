@@ -2,8 +2,9 @@ import {getCliClient} from 'sanity/cli'
 import {API_VERSION} from '../src/lib/api-version'
 
 /**
- * Adds a few sample Posts so the Lobby and the Reading Site aren't empty on a fresh project.
- * Run with `pnpm --filter studio seed`. Safe to re-run: Posts that already exist are left alone.
+ * Adds a few sample Posts and an About Page so the Lobby and the Reading Site aren't empty on a
+ * fresh project. Run with `pnpm --filter studio seed`. Safe to re-run: anything that already
+ * exists is left alone.
  */
 
 let nextKey = 0
@@ -152,14 +153,38 @@ const posts: SamplePost[] = [
   },
 ]
 
+const pages = [
+  {
+    _id: 'sample-about',
+    title: 'About',
+    slug: 'about',
+    description: 'What this site is, and how it is written.',
+    body: [
+      p(
+        'This is a Page: a standing part of the site, like About or Contact, where a Post is something dated. It was written in the Writing Room too.',
+      ),
+      p(
+        'In the Lobby, ',
+        strong('New'),
+        ' asks whether you’re starting a Post or a Page. A Page is read at its own address on the Reading Site, and is linked from the top of the index once it’s published.',
+      ),
+      h2('Make it yours'),
+      p('Replace these words with your own: who writes here, what about, and how to reach you.'),
+    ],
+  },
+]
+
 async function seed() {
   const transaction = getCliClient({apiVersion: API_VERSION}).transaction()
   for (const {slug, ...post} of posts) {
     transaction.createIfNotExists({_type: 'post', ...post, slug: {_type: 'slug', current: slug}})
   }
+  for (const {slug, ...page} of pages) {
+    transaction.createIfNotExists({_type: 'page', ...page, slug: {_type: 'slug', current: slug}})
+  }
   await transaction.commit()
   console.log(
-    `Added ${posts.length} sample Posts (any that already existed were left as they were).`,
+    `Added ${posts.length} sample Posts and ${pages.length} sample Page (any that already existed were left as they were).`,
   )
 }
 

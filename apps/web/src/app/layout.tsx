@@ -22,9 +22,15 @@ const siteUrl =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
   'http://localhost:3000'
 
+const siteName = 'Calm Editor'
+const siteDescription = 'Long-form Posts, written in the Writing Room and published with Sanity.'
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {default: 'Calm Editor', template: '%s · Calm Editor'},
+  title: {default: siteName, template: `%s · ${siteName}`},
+  description: siteDescription,
+  openGraph: {type: 'website', siteName, title: siteName, description: siteDescription},
+  twitter: {card: 'summary'},
 }
 
 export default function RootLayout({children}: LayoutProps<'/'>) {

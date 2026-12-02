@@ -1,12 +1,15 @@
 import Link from 'next/link'
 import {Suspense} from 'react'
 import {describePost, formatDate} from '@/lib/text'
-import {type FetchOptions, getFetchOptions, POST_CACHE_TAG, sanityFetch} from '@/sanity/live'
-import {POST_INDEX_QUERY} from '@/sanity/queries'
+import {type FetchOptions, getFetchOptions, CONTENT_CACHE_TAG, sanityFetch} from '@/sanity/live'
+import {PAGE_NAV_QUERY, POST_INDEX_QUERY} from '@/sanity/queries'
 
 export default function Home() {
   return (
     <main className="mx-auto max-w-[var(--calm-measure)] px-4 py-16 sm:py-24">
+      <Suspense fallback={null}>
+        <PageNav />
+      </Suspense>
       <h1 className="mb-12 font-prose text-[2.25rem] leading-tight font-medium text-balance">Posts</h1>
       <Suspense fallback={<IndexPlaceholder />}>
         <PostIndex />
@@ -43,13 +46,44 @@ async function PostIndex() {
   )
 }
 
+/** The site's Pages (About…), above the Posts. Nothing is shown until one is published. */
+async function PageNav() {
+  const pages = await getPageNav(await getFetchOptions())
+  if (pages.length === 0) return null
+
+  return (
+    <nav aria-label="Pages" className="mb-10">
+      <ul className="flex flex-wrap gap-x-6 gap-y-2 font-ui text-sm text-ink-muted">
+        {pages.map((page) => (
+          <li key={page._id}>
+            <Link href={`/${page.slug}`} className="hover:text-ink">
+              {page.title || 'Untitled'}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+async function getPageNav({perspective, stega}: FetchOptions) {
+  'use cache'
+  const {data} = await sanityFetch({
+    query: PAGE_NAV_QUERY,
+    perspective,
+    stega,
+    tags: [CONTENT_CACHE_TAG],
+  })
+  return data
+}
+
 async function getPostIndex({perspective, stega}: FetchOptions) {
   'use cache'
   const {data} = await sanityFetch({
     query: POST_INDEX_QUERY,
     perspective,
     stega,
-    tags: [POST_CACHE_TAG],
+    tags: [CONTENT_CACHE_TAG],
   })
   return data
 }

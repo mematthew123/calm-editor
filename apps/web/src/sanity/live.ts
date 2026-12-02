@@ -19,11 +19,11 @@ export const {sanityFetch, SanityLive} = defineLive({
 })
 
 /**
- * Every Post query also carries this tag, so a publish can be applied without a visitor online:
+ * Every Post and Page query also carries this tag, so a publish can be applied without a visitor online:
  * the Sanity webhook calls /api/revalidate, which expires it. (`<SanityLive>` only revalidates
  * from a browser that's connected when the change happens, and doesn't catch up afterwards.)
  */
-export const POST_CACHE_TAG = 'post'
+export const CONTENT_CACHE_TAG = 'content'
 
 export type FetchOptions = {perspective: LivePerspective; stega: false}
 
@@ -46,7 +46,7 @@ export async function sanityFetchStaticParams<const Q extends string>({
     params,
     perspective: 'published',
     stega: false,
-    tags: [POST_CACHE_TAG],
+    tags: [CONTENT_CACHE_TAG],
   })
   return data
 }
@@ -61,6 +61,6 @@ export async function sanityFetchMetadata<const Q extends string>({
   perspective: LivePerspective
 }) {
   'use cache'
-  const {data} = await sanityFetch({query, params, perspective, stega: false, tags: [POST_CACHE_TAG]})
+  const {data} = await sanityFetch({query, params, perspective, stega: false, tags: [CONTENT_CACHE_TAG]})
   return data
 }

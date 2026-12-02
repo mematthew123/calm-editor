@@ -1,16 +1,16 @@
 # Writing Room
 
-A calm, full-screen place to write long-form Posts inside Sanity Studio, and a Reading Site that shares its typography and colour.
+A calm, full-screen place to write long-form Posts and Pages inside Sanity Studio, and a Reading Site that shares its typography and colour.
 
-<!-- TODO: add a 1200×750 screenshot or GIF of the Writing Room (also used for the Exchange listing). -->
+![The Writing Room in dark mode: an essay's title and body, and little else.](https://raw.githubusercontent.com/mematthew123/calm-editor/main/docs/images/room-dark.png)
 
-Most Studios put writing in a form: panes, field labels and a toolbar around every sentence. This template adds a **Writing Room**: a Studio Tool with its own route that shows only a Post's title and body, and gets out of the way while you type. Everything else about a Post (slug, excerpt, cover image, tags) stays in the standard form, one click away.
+Most Studios put writing in a form: panes, field labels and a toolbar around every sentence. This template adds a **Writing Room**: a Studio Tool with its own route that shows only a Post's title and body, and gets out of the way while you type. Everything else (slug, excerpt, cover image, tags) is under **Details**, one click away without leaving the room.
 
-The Writing Room is a Studio plugin, [`sanity-plugin-writing-room`](https://github.com/mematthew123/sanity-plugin-writing-room), which this template installs from npm like any other Studio. You can add it to a Studio you already have. See [Use the Writing Room in your own Studio](#use-the-writing-room-in-your-own-studio).
+The Writing Room is a Studio plugin, [`sanity-plugin-writing-room`](https://github.com/mematthew123/sanity-plugin-writing-room), which this template installs from npm like any other Studio. Its docs, more pictures and a short film of the room in use are at **[writingroom.studio](https://writingroom.studio)**. You can add it to a Studio you already have. See [Use the Writing Room in your own Studio](#use-the-writing-room-in-your-own-studio).
 
 ## What's in the room
 
-- **The Lobby**: start a new Post or pick up a recent one.
+- **The Lobby**: start a new Post or Page, or pick up a recent one.
 - **Controls that recede**: Leave, Details, Preview, Publish and save state fade after a few keystrokes and return when you pause.
 - **Formatting on selection**: bold, italic, headings, quotes and links in a small bubble above selected text.
 - **An insert menu**: type `+` or `/` on an empty line for images, embeds (YouTube, Vimeo, Spotify), code blocks, section breaks, quotes and lists.
@@ -29,8 +29,7 @@ apps/
   studio/      Sanity Studio v6, configured with the Writing Room plugin
   web/         The Reading Site (Next.js 16, Tailwind CSS 4)
 packages/
-  writing-room/ The Writing Room as a Studio plugin (sanity-plugin-writing-room)
-  content/     Rules about Posts shared by the plugin and the Reading Site (e.g. parsing embed URLs)
+  content/     Rules about Posts the Reading Site follows (e.g. parsing embed URLs)
   tokens/      Design tokens (src/index.ts), mirrored in DESIGN.md
 ```
 
@@ -43,8 +42,8 @@ You'll need Node 22.12 or newer (Sanity Studio v6 requires it), pnpm 11 and a fr
 ### 1. Create a project
 
 ```sh
-git clone https://github.com/<you>/writing-room.git
-cd writing-room
+git clone https://github.com/mematthew123/calm-editor.git
+cd calm-editor
 pnpm install
 ```
 
@@ -73,7 +72,7 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm seed
 ```
 
-This adds three published sample Posts. Running it again leaves existing ones alone.
+This adds three published sample Posts and an About Page. Running it again leaves existing ones alone.
 
 ### 4. Run it
 
@@ -98,13 +97,14 @@ In your project's API settings, add `http://localhost:3000` as a CORS origin wit
 
 - URL: `https://<your-site>/api/revalidate`
 - Trigger on: create, update and delete
-- Filter: `_type == "post"`
+- Filter: `_type in ["post", "page"]`
 - Secret: the same value as `SANITY_REVALIDATE_SECRET`
 
 ## Making it yours
 
 - **Look and feel.** The colours and type scale live in `packages/tokens/src/index.ts`. Change them there, run `pnpm --filter @calm/tokens build` to regenerate `packages/tokens/tokens.css` (which the Reading Site imports; the plugin keeps its own copy in its `src/tokens.ts`; change both), then update the front matter in `DESIGN.md` to match. A test fails if the two drift apart.
-- **Content model.** The schema is the plugin's starter, `writingRoomSchemaTypes`, registered in `apps/studio/sanity.config.ts`. To change it, register your own `post` and `body` instead (the room finds their fields itself). Blocks the room doesn't know show as placeholders; give each new block a renderer in the Reading Site's `Prose` component. The room itself lives in the [plugin's repository](https://github.com/mematthew123/sanity-plugin-writing-room).
+- **Name and description.** The Reading Site's title, description and link-preview details are in `apps/web/src/app/layout.tsx`; the Studio's title is in `apps/studio/sanity.config.ts`.
+- **Content model.** The schema is in `apps/studio/src/schema`: the plugin's starter, `writingRoomSchemaTypes` (a `post` and its `body`), and a `page` type of this Studio's own, for standing pages such as About. The room writes both because `apps/studio/sanity.config.ts` lists them: `writingRoom({types: ['post', 'page']})`. To add another, define it there, add it to `types`, and give it a route in the Reading Site (`apps/web/src/app/[slug]` is the one for Pages) and a line in `preview.pathname`. To change the starter, register your own `post` and `body` instead (the room finds their fields itself). Blocks the room doesn't know show as placeholders; give each new block a renderer in the Reading Site's `Prose` component. The room itself lives in the [plugin's repository](https://github.com/mematthew123/sanity-plugin-writing-room).
 - **One rule to keep.** Only Prose (title, body, and alt text on body images) may *block* a publish, because the Writer can't fix anything else from inside the room. Every Detail is optional, or at most a warning, and the Reading Site supplies a fallback when one is empty.
 
 ## Use the Writing Room in your own Studio
@@ -125,7 +125,7 @@ export default defineConfig({
 })
 ```
 
-List your own document types: the room finds their title, body, slug and published date, and only offers what each body can store. Then turn off Studio auto-updates (see [Deploying](#deploying)). The [plugin's README](https://github.com/mematthew123/sanity-plugin-writing-room#readme) has the rest: the starter schema for Studios without a Post type, colours and the optional theme, Preview for any framework, and compatibility. Releases are in its [changelog](https://github.com/mematthew123/sanity-plugin-writing-room/blob/main/CHANGELOG.md).
+List your own document types: the room finds their title, body, slug and published date, and only offers what each body can store. Then turn off Studio auto-updates (see [Deploying](#deploying)). The [plugin's docs](https://writingroom.studio/docs/) have the rest: the starter schema for Studios without a Post type, colours and the optional theme, Preview for any framework, and compatibility. Releases are in its [changelog](https://writingroom.studio/changelog/).
 
 ## Scripts
 
@@ -133,7 +133,7 @@ List your own document types: the room finds their title, body, slug and publish
 |---|---|
 | `pnpm dev` | Runs the Studio and the Reading Site |
 | `pnpm build` / `pnpm typecheck` / `pnpm lint` / `pnpm test` | Across every package |
-| `pnpm seed` | Adds the sample Posts |
+| `pnpm seed` | Adds the sample Posts and Page |
 | `pnpm --filter studio typegen` | Regenerates the Reading Site's query types from the schema |
 | `pnpm validate` | Checks the repo against Sanity's template requirements |
 
