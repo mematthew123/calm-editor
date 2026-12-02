@@ -169,9 +169,7 @@ const pages = [
         ' asks whether you’re starting a Post or a Page. A Page is read at its own address on the Reading Site, and is linked from the top of the index once it’s published.',
       ),
       h2('Make it yours'),
-      p(
-        'Replace these words with your own: who writes here, what about, and how to reach you.',
-      ),
+      p('Replace these words with your own: who writes here, what about, and how to reach you.'),
     ],
   },
 ]

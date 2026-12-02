@@ -47,6 +47,9 @@ export const page = defineType({
   ],
   preview: {
     select: {title: 'title', slug: 'slug.current'},
-    prepare: ({title, slug}) => ({title: title || 'Untitled', subtitle: slug ? `/${slug}` : undefined}),
+    prepare: ({title, slug}) => ({
+      title: title || 'Untitled',
+      subtitle: slug ? `/${slug}` : undefined,
+    }),
   },
 })

@@ -17,7 +17,8 @@ function walk(dir) {
   for (const entry of readdirSync(dir, {withFileTypes: true})) {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) walk(path)
-    else if (entry.name.endsWith('.js')) copies += readFileSync(path, 'utf8').split(MESSAGE).length - 1
+    else if (entry.name.endsWith('.js'))
+      copies += readFileSync(path, 'utf8').split(MESSAGE).length - 1
   }
 }
 walk(dist)
