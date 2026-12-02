@@ -6,7 +6,7 @@ A calm, full-screen place to write long-form Posts and Pages inside Sanity Studi
 
 Most Studios put writing in a form: panes, field labels and a toolbar around every sentence. This template adds a **Writing Room**: a Studio Tool with its own route that shows only a Post's title and body, and gets out of the way while you type. Everything else (slug, excerpt, cover image, tags) is under **Details**, one click away without leaving the room.
 
-The Writing Room is a Studio plugin, [`sanity-plugin-writing-room`](https://github.com/mematthew123/sanity-plugin-writing-room), which this template installs from npm like any other Studio. You can add it to a Studio you already have. See [Use the Writing Room in your own Studio](#use-the-writing-room-in-your-own-studio).
+The Writing Room is a Studio plugin, [`sanity-plugin-writing-room`](https://github.com/mematthew123/sanity-plugin-writing-room), which this template installs from npm like any other Studio. Its docs, more pictures and a short film of the room in use are at **[writingroom.studio](https://writingroom.studio)**. You can add it to a Studio you already have. See [Use the Writing Room in your own Studio](#use-the-writing-room-in-your-own-studio).
 
 ## What's in the room
 
@@ -125,7 +125,7 @@ export default defineConfig({
 })
 ```
 
-List your own document types: the room finds their title, body, slug and published date, and only offers what each body can store. Then turn off Studio auto-updates (see [Deploying](#deploying)). The [plugin's README](https://github.com/mematthew123/sanity-plugin-writing-room#readme) has the rest: the starter schema for Studios without a Post type, colours and the optional theme, Preview for any framework, and compatibility. Releases are in its [changelog](https://github.com/mematthew123/sanity-plugin-writing-room/blob/main/CHANGELOG.md).
+List your own document types: the room finds their title, body, slug and published date, and only offers what each body can store. Then turn off Studio auto-updates (see [Deploying](#deploying)). The [plugin's docs](https://writingroom.studio/docs/) have the rest: the starter schema for Studios without a Post type, colours and the optional theme, Preview for any framework, and compatibility. Releases are in its [changelog](https://writingroom.studio/changelog/).
 
 ## Scripts
 
