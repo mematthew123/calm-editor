@@ -33,11 +33,12 @@ const bullet = (...spans: Span[]) => block('normal', spans, {listItem: 'bullet',
 const em = (text: string) => ({text, marks: ['em']})
 const strong = (text: string) => ({text, marks: ['strong']})
 const sectionBreak = () => ({_type: 'sectionBreak', _key: key(), kind: 'break'})
+/** A Code Block holds one plain text block for each line of code. */
 const code = (language: string, source: string) => ({
   _type: 'codeBlock',
   _key: key(),
   language,
-  code: source,
+  lines: source.split('\n').map((line) => block('normal', [line])),
 })
 
 interface SamplePost {

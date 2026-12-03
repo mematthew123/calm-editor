@@ -22,7 +22,20 @@ export type SectionBreak = {
 
 export type CodeBlock = {
   _type: "codeBlock";
-  code?: string;
+  lines?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: never;
+    markDefs?: null;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
   language?:
     "text" | "javascript" | "typescript" | "html" | "css" | "python" | "shell";
 };
@@ -122,6 +135,37 @@ export type Slug = {
   _type: "slug";
   current?: string;
   source?: string;
+};
+
+export type WritingRoomSectionBreak = {
+  _type: "writingRoomSectionBreak";
+  kind?: string;
+};
+
+export type WritingRoomCodeBlock = {
+  _type: "writingRoomCodeBlock";
+  lines?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: never;
+    markDefs?: null;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  language?:
+    "text" | "javascript" | "typescript" | "html" | "css" | "python" | "shell";
+};
+
+export type WritingRoomEmbed = {
+  _type: "writingRoomEmbed";
+  url?: string;
+  caption?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -231,6 +275,9 @@ export type AllSanitySchemaTypes =
   | SanityImageCrop
   | SanityImageHotspot
   | Slug
+  | WritingRoomSectionBreak
+  | WritingRoomCodeBlock
+  | WritingRoomEmbed
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -306,7 +353,20 @@ export type POST_QUERY_RESULT = {
     | {
         _key: string;
         _type: "codeBlock";
-        code?: string;
+        lines?: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "normal";
+          listItem?: never;
+          markDefs?: null;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
         language?:
           | "css"
           | "html"

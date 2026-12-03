@@ -1,3 +1,4 @@
+import {type CodeBlockValue, codeOf} from '@calm/content'
 import {PortableText, type PortableTextComponents} from 'next-sanity'
 import {type POST_QUERY_RESULT} from '@/sanity/types'
 import {CodeBlock} from './CodeBlock'
@@ -38,8 +39,8 @@ const components: PortableTextComponents = {
     embed: ({value}: {value: {url?: string | null; caption?: string | null}}) => (
       <Embed url={value.url} caption={value.caption} />
     ),
-    codeBlock: ({value}: {value: {code?: string | null; language?: string | null}}) => (
-      <CodeBlock code={value.code ?? ''} language={value.language ?? 'text'} />
+    codeBlock: ({value}: {value: CodeBlockValue}) => (
+      <CodeBlock code={codeOf(value)} language={value.language ?? 'text'} />
     ),
     sectionBreak: () => <hr className="section-break" />,
   },
